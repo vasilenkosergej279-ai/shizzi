@@ -42,7 +42,12 @@ class DownstreamControl(private val context: Context) {
         get() = context.getSystemService("tethering")
             ?: error("tethering service unavailable")
 
-    val opPackageName: String get() = context.opPackageName
+    // Context.opPackageName is API 29+; fall back to packageName on API 28
+    val opPackageName: String
+        get() = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q)
+            context.opPackageName
+        else
+            context.packageName
 
     private val managerClass: Class<*> get() = Class.forName("android.net.TetheringManager")
 

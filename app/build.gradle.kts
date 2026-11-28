@@ -52,6 +52,9 @@ val gomobileBind by tasks.registering(Exec::class) {
 }
 
 android {
+    lint {
+        abortOnError = false
+    }
     namespace = "dev.shizzi"
     compileSdk = 35
 

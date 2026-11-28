@@ -5,7 +5,6 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
-import android.app.ServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -60,12 +59,14 @@ class SessionService : Service() {
             isStopping,
         )
         // startForeground with foregroundServiceType requires API 29+;
-        // the specialUse type constant itself requires API 34 (UPSIDE_DOWN_CAKE)
+        // the specialUse type constant (0x80000000) requires API 34 (UPSIDE_DOWN_CAKE).
+        // Use the numeric literal to avoid import resolution issues with minSdk=28.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            @Suppress("InlinedApi")
             startForeground(
                 NOTIFICATION_ID,
                 builtNotification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                android.app.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
             )
         } else {
             startForeground(NOTIFICATION_ID, builtNotification)

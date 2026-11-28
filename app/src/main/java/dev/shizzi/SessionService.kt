@@ -58,15 +58,16 @@ class SessionService : Service() {
             SessionUiState(status = UiStatus.LOADING),
             isStopping,
         )
-        // startForeground with foregroundServiceType requires API 29+;
-        // the specialUse type constant (0x80000000) requires API 34 (UPSIDE_DOWN_CAKE).
-        // Use the numeric literal to avoid import resolution issues with minSdk=28.
+        // startForeground with foregroundServiceType requires API 29+.
+        // On API 34+ (UPSIDE_DOWN_CAKE) pass FOREGROUND_SERVICE_TYPE_SPECIAL_USE (= 0x80000000).
+        // Using the hex literal avoids any classpath/import issue when compileSdk platform
+        // android.jar is not pre-installed on the CI runner.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             @Suppress("InlinedApi")
             startForeground(
                 NOTIFICATION_ID,
                 builtNotification,
-                android.app.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                0x80000000.toInt(), // ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
             )
         } else {
             startForeground(NOTIFICATION_ID, builtNotification)

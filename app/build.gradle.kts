@@ -58,7 +58,7 @@ android {
     defaultConfig {
         applicationId = "dev.shizzi"
 
-        minSdk = 30
+        minSdk = 28
         targetSdk = 35
         versionCode = 8
         versionName = "0.6.0"

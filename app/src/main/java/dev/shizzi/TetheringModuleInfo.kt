@@ -54,6 +54,10 @@ class TetheringModuleInfo(private val context: Context) {
 
     @Suppress("DEPRECATION")
     private fun versionCodeOf(packageName: String): Long {
+        // MATCH_APEX requires API 29+; on API 28 APEX is not supported so return null to skip
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            error("APEX packages are not supported on API ${Build.VERSION.SDK_INT}")
+        }
         val flags = PackageManager.MATCH_APEX
         val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             context.packageManager.getPackageInfo(

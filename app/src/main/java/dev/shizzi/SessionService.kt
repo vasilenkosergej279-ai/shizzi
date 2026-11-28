@@ -5,6 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.ServiceInfo
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -54,13 +55,21 @@ class SessionService : Service() {
         isStopping = intent?.action == ACTION_STOP
         reportTo = intent?.getStringExtra(EXTRA_REPORT_AS)
             ?.let { runCatching { AutomationCommand.valueOf(it) }.getOrNull() }
-        startForeground(
-            NOTIFICATION_ID,
-            notification.build(
-                SessionUiState(status = UiStatus.LOADING),
-                isStopping,
-            ),
+        val builtNotification = notification.build(
+            SessionUiState(status = UiStatus.LOADING),
+            isStopping,
         )
+        // startForeground with foregroundServiceType requires API 29+;
+        // the specialUse type constant itself requires API 34 (UPSIDE_DOWN_CAKE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            startForeground(
+                NOTIFICATION_ID,
+                builtNotification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+            )
+        } else {
+            startForeground(NOTIFICATION_ID, builtNotification)
+        }
 
         when {
             isStopping -> stopSession()
